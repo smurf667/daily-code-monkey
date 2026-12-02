@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daily Code Monkey</title>
+<meta name="description" content="A tiny timer: keep the code monkey happy by finishing before the time limit.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-phase="calm">
+<div id="app">
+
+  <header class="top">
+    <div class="brand">
+      <h1>Daily Code Monkey</h1>
+      <a class="improve-link" href="https://github.com/smurf667/daily-code-monkey" target="_blank" rel="noopener noreferrer">Improve this</a>
+      <br><a class="improve-link" href="https://smurf667.github.io/daily-frog/">Try the Daily Frog</a>
+    </div>
+    <div class="limit" role="group" aria-label="Time limit per round">
+      <div class="limit-controls">
+        <div class="limit-stepper">
+          <button id="limitDown" class="icon-btn" type="button" aria-label="Decrease time limit by 30 seconds">&minus;</button>
+          <div class="limit-display">
+            <output id="limitValue" aria-live="polite">2:30</output>
+            <span class="limit-label">Limit</span>
+          </div>
+          <button id="limitUp" class="icon-btn" type="button" aria-label="Increase time limit by 30 seconds">+</button>
+        </div>
+        <button id="soundToggle" class="icon-btn sound-btn" type="button" aria-label="Enable sound" aria-pressed="false">&#x1F507;</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="clock">
+    <div id="timer" class="timer">0:00</div>
+    <div id="status" class="status" aria-live="polite">Ready when you are</div>
+    <div id="roundLabel" class="round">Round 1</div>
+  </div>
+
+  <section class="stage">
+    <svg id="scene" viewBox="10 90 380 455" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A code monkey chimp sitting on a stool, eating a banana">
+      <defs>
+        <!-- bitten-banana mask; its top edge is rewritten every frame -->
+        <clipPath id="biteClip"><path id="bitePath" d="M-16 2 L-16 -46 L16 -46 L16 2 Z"/></clipPath>
+
+        <!-- banana peel flaps (hang from the hand, later fall to the floor) -->
+        <g id="peelShape">
+          <path class="peel" d="M0 0 C-9 -2 -19 4 -18 17 C-12 11 -5 8 0 0 Z"/>
+          <path class="peel" d="M0 0 C9 -2 19 4 18 17 C12 11 5 8 0 0 Z"/>
+          <path class="peel" d="M-3 2 C-8 13 -5 25 0 30 C5 25 8 13 3 2 Z"/>
+        </g>
+
+        <path id="starShape" class="star"/>
+      </defs>
+
+      <text id="cookedText" x="200" y="146" text-anchor="middle">Gone bananas!</text>
+
+      <g id="world" transform="translate(200 400)">
+        <ellipse id="shadow" cx="0" cy="94" rx="118" ry="10" fill="rgba(20,50,20,.2)"/>
+
+        <!-- stool -->
+        <g id="stool">
+          <rect class="wood-dark" x="-62" y="12" width="13" height="78" rx="4"/>
+          <rect class="wood-dark" x="49" y="12" width="13" height="78" rx="4"/>
+          <rect class="wood-dark" x="-56" y="54" width="112" height="9" rx="4"/>
+          <rect class="wood" x="-74" y="0" width="148" height="16" rx="8"/>
+        </g>
+
+        <!-- chimp (local origin = middle of the stool seat) -->
+        <g id="chimp">
+          <!-- shins and feet dangle in front of the stool -->
+          <ellipse class="fur" cx="-33" cy="27" rx="14" ry="26"/>
+          <ellipse class="fur" cx="33" cy="27" rx="14" ry="26"/>
+          <ellipse class="foot" cx="-36" cy="55" rx="20" ry="10"/>
+          <ellipse class="foot" cx="36" cy="55" rx="20" ry="10"/>
+
+          <ellipse class="fur" cx="0" cy="-56" rx="46" ry="52"/>
+          <ellipse class="belly" cx="0" cy="-50" rx="29" ry="34"/>
+
+          <g class="code-badge" aria-hidden="true">
+            <rect class="code-badge-plate" x="-22" y="-68" width="44" height="22" rx="6"/>
+            <text class="code-badge-brace" x="-11" y="-51" text-anchor="middle">{</text>
+            <circle class="code-badge-dot" cx="-2.5" cy="-57" r="1.7"/>
+            <circle class="code-badge-dot alt" cx="3" cy="-57" r="1.7"/>
+            <text class="code-badge-brace" x="11" y="-51" text-anchor="middle">}</text>
+          </g>
+
+          <!-- thighs -->
+          <ellipse class="fur" cx="-30" cy="-6" rx="28" ry="17"/>
+          <ellipse class="fur" cx="30" cy="-6" rx="28" ry="17"/>
+
+          <!-- head -->
+          <g id="head" transform="translate(0 -146)">
+            <circle class="fur" cx="-53" cy="3" r="14"/>
+            <circle class="skin-ear" cx="-53" cy="3" r="8"/>
+            <circle class="fur" cx="53" cy="3" r="14"/>
+            <circle class="skin-ear" cx="53" cy="3" r="8"/>
+
+            <path class="fur" d="M-13 -40 Q-9 -59 0 -47 Q7 -60 14 -41 Z"/>
+            <ellipse class="fur" cx="0" cy="0" rx="50" ry="44"/>
+
+            <!-- face mask -->
+            <g class="skin">
+              <circle cx="-17" cy="-3" r="21"/>
+              <circle cx="17" cy="-3" r="21"/>
+              <ellipse cx="0" cy="10" rx="33" ry="29"/>
+            </g>
+            <ellipse class="muzzle" cx="0" cy="20" rx="23" ry="15"/>
+            <circle class="nostril" cx="-5" cy="14" r="1.8"/>
+            <circle class="nostril" cx="5" cy="14" r="1.8"/>
+            <path id="mouth" class="mouth" transform="translate(0 25)" d="M-12 0 C-4 5 4 5 12 0 C4 6 -4 6 -12 0 Z"/>
+
+            <!-- eyes -->
+            <g transform="translate(-17 -4)">
+              <circle class="eye" r="9.5"/>
+              <g class="pupilbox"><circle class="pupil" r="5"/><circle class="shine" cx="1.8" cy="-1.9" r="1.7"/></g>
+              <g class="lid" transform="translate(0 -10) scale(1 0)"><ellipse class="lidshape" cx="0" cy="10" rx="11" ry="11"/></g>
+              <path class="xmark" d="M-6 -6 L6 6 M6 -6 L-6 6"/>
+            </g>
+            <g transform="translate(17 -4)">
+              <circle class="eye" r="9.5"/>
+              <g class="pupilbox"><circle class="pupil" r="5"/><circle class="shine" cx="1.8" cy="-1.9" r="1.7"/></g>
+              <g class="lid" transform="translate(0 -10) scale(1 0)"><ellipse class="lidshape" cx="0" cy="10" rx="11" ry="11"/></g>
+              <path class="xmark" d="M-6 -6 L6 6 M6 -6 L-6 6"/>
+            </g>
+
+            <!-- brows -->
+            <path id="browL" class="brow" d="M-27 -17 Q-17 -20 -8 -16"/>
+            <path id="browR" class="brow" d="M27 -17 Q17 -20 8 -16"/>
+
+            <!-- sweat -->
+            <g id="drops">
+              <path class="drop" d="M0 -7 C4 -1 5 2 0 5 C-5 2 -4 -1 0 -7 Z"/>
+              <path class="drop" d="M0 -7 C4 -1 5 2 0 5 C-5 2 -4 -1 0 -7 Z"/>
+              <path class="drop" d="M0 -7 C4 -1 5 2 0 5 C-5 2 -4 -1 0 -7 Z"/>
+            </g>
+          </g>
+
+          <!-- arms: polylines (shoulder > elbow > hand) are rewritten every frame -->
+          <path id="armLo" class="arm-outline"/>
+          <path id="armLf" class="arm-fur"/>
+          <circle id="handL" class="hand" r="10.5"/>
+          <path id="armRo" class="arm-outline"/>
+          <path id="armRf" class="arm-fur"/>
+          <circle id="handR" class="hand" r="10.5"/>
+
+          <!-- banana held in the left hand -->
+          <g id="banana">
+            <use id="heldPeel" href="#peelShape"/>
+            <path id="fruit" class="fruit" clip-path="url(#biteClip)" d="M-6 0 C-10 -14 -9 -32 -1 -46 C4 -47 8 -43 6 -38 C3 -28 5 -12 6 0 Z"/>
+            <circle id="fist" class="fist" r="6.5"/>
+          </g>
+
+          <!-- scratching motion arcs and the puzzled "?" -->
+          <g id="arcs">
+            <path class="arc" d="M16 -22 Q28 -10 17 4"/>
+            <path class="arc" d="M26 -26 Q42 -10 27 8"/>
+            <path class="arc" d="M-14 -22 Q-26 -10 -15 4"/>
+          </g>
+          <text id="qmark" class="qmark" x="-66" y="-206" text-anchor="middle">?</text>
+        </g>
+
+        <use id="peelDrop" href="#peelShape" visibility="hidden"/>
+
+        <g id="stars" visibility="hidden">
+          <use href="#starShape"/>
+          <use href="#starShape"/>
+          <use href="#starShape"/>
+        </g>
+      </g>
+    </svg>
+  </section>
+
+  <footer class="controls">
+    <button id="startStop" class="btn primary" type="button">Start</button>
+    <button id="next" class="btn" type="button" disabled>Next</button>
+    <button id="finish" class="btn ghost" type="button">Finish</button>
+  </footer>
+</div>
+
+<div id="summary" class="overlay" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="summaryTitle">
+    <h2 id="summaryTitle">Summary</h2>
+    <div class="tally">
+      <div class="tally-box alive"><span id="aliveCount">0</span><small>Shipped</small></div>
+      <div class="tally-box cooked"><span id="cookedCount">0</span><small>Crashed</small></div>
+    </div>
+    <p id="summaryEmpty" class="empty" hidden>No rounds were played.</p>
+    <ol id="roundList" class="round-list"></ol>
+    <button id="newSession" class="btn primary" type="button">New session</button>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
