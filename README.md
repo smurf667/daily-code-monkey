@@ -34,10 +34,10 @@ The initial application and SVG were created using [Claude](https://claude.ai).
 
 **Sounds**
 
-| File | Source |
-|------|--------|
-| `chew.mp3` | https://freesound.org/people/maugusto_sfx/sounds/521253/ |
-| `scratch.mp3` | https://freesound.org/people/aabbccddee123/sounds/469453/ |
-| `hmm.mp3` | https://freesound.org/people/AtoMediaDesign/sounds/648967/ |
-| `blink.mp3` | https://freesound.org/people/shaino123/sounds/695547/ |
-| `fall.mp3` | https://freesound.org/people/Artmasterrich/sounds/345455/ |
+| File | Attribution |
+|------|-------------|
+| `chew.mp3` | EatingSFX.wav by maugusto_sfx -- https://freesound.org/s/521253/ -- License: Creative Commons 0 |
+| `scratch.mp3` | 039_ZorrroRasgandoelsuelo-001.wav by aabbccddee123 -- https://freesound.org/s/469453/ -- License: Creative Commons 0 |
+| `hmm.mp3` | Asking hm, afraid of something by AtoMediaDesign -- https://freesound.org/s/648967/ -- License: Attribution 4.0 |
+| `blink.mp3` | Cartoon Blink (Xylophone) by shaino123 -- https://freesound.org/s/695547/ -- License: Creative Commons 0 |
+| `fall.mp3` | Male_Fall_Death_01 by Artmasterrich -- https://freesound.org/s/345455/ -- License: Creative Commons 0 |
